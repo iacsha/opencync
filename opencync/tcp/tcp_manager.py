@@ -14,12 +14,12 @@ import ssl
 import struct
 from typing import Callable
 
-from pycync import User
+from opencync import User
 from . import packet_builder, packet_parser
 from .packet import MessageType
 
 if TYPE_CHECKING:
-    from pycync.devices import CyncDevice
+    from opencync.devices import CyncDevice
 
 TCP_API_HOSTNAME = "cm-sec.gelighting.com"
 TCP_API_TLS_PORT = 23779

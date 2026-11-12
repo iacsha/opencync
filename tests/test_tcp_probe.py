@@ -4,11 +4,11 @@ raises OverflowError. That is the likely cause of the reconnect loop reported in
 import asyncio
 from unittest.mock import AsyncMock
 
-from pycync import CyncLight
-from pycync.devices.device_types import DeviceType
-from pycync.devices.devices import CyncPlug
-from pycync.tcp import packet_builder
-from pycync.tcp.tcp_manager import TcpManager
+from opencync import CyncLight
+from opencync.devices.device_types import DeviceType
+from opencync.devices.devices import CyncPlug
+from opencync.tcp import packet_builder
+from opencync.tcp.tcp_manager import TcpManager
 
 
 def test_probe_skips_bluetooth_only_devices():

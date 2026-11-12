@@ -5,10 +5,10 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 
 from .controllable import CyncControllable
-from pycync.devices import CyncDevice
-from pycync.exceptions import UnsupportedCapabilityError
-from pycync.tcp.command_client import CommandClient
-from pycync.devices.capabilities import CyncCapability
+from opencync.devices import CyncDevice
+from opencync.exceptions import UnsupportedCapabilityError
+from opencync.tcp.command_client import CommandClient
+from opencync.devices.capabilities import CyncCapability
 
 
 class GroupedCyncDevices(ABC):

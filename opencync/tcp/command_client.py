@@ -14,15 +14,15 @@ import time
 
 from .packet import MessageType, ParsedMessage, PipeCommandCode
 from .tcp_manager import TcpManager
-from pycync.devices.controllable import CyncControllable
-from pycync.exceptions import NoHubConnectedError, CyncError
-from pycync.devices.capabilities import CyncCapability
-from pycync.devices import device_storage
-from pycync.user import User
+from opencync.devices.controllable import CyncControllable
+from opencync.exceptions import NoHubConnectedError, CyncError
+from opencync.devices.capabilities import CyncCapability
+from opencync.devices import device_storage
+from opencync.user import User
 
 if TYPE_CHECKING:
-    from pycync.devices import CyncDevice
-    from pycync.devices.groups import CyncHome
+    from opencync.devices import CyncDevice
+    from opencync.devices.groups import CyncHome
 
 
 # How long a command waits for the first Wi-Fi probe answers before falling back to a hub the cloud lists as online.

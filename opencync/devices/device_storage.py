@@ -1,10 +1,10 @@
 from __future__ import annotations
 from typing import Callable, TYPE_CHECKING
 
-from pycync.exceptions import CyncError
+from opencync.exceptions import CyncError
 
 if TYPE_CHECKING:
-    from pycync.devices.groups import CyncHome
+    from opencync.devices.groups import CyncHome
 
 _user_homes: dict[int, UserHomes] = {}
 

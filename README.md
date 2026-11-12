@@ -1,5 +1,9 @@
-# PyCync
-PyCync is a Python API library for interfacing with Cync smart devices.  
+# OpenCync
+OpenCync is a Python API library for interfacing with Cync smart devices.
+
+**OpenCync is a community-maintained continuation of [pycync](https://github.com/Kinachi249/pycync) by @Kinachi249,** who wrote the library and reverse engineered the protocol it uses. pycync has had no commits or replies since July 2026, and fixes that Home Assistant users need were waiting as open pull requests. OpenCync carries those fixes (see [CHANGELOG.md](CHANGELOG.md)) under the same GPL-3.0-or-later license. If pycync becomes active again, these changes are offered back upstream.
+
+The import name is `opencync` (`from opencync import Auth`), so it can be installed next to pycync.
 
 The goal of this project is to make a generalized Cync library that will eventually span the gamut of Cync devices and features, while breaking the underlying protocol into more concrete implementations.
 

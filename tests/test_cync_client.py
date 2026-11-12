@@ -3,12 +3,12 @@ import time
 from typing import List
 
 import pytest
-from pycync.devices import device_storage
-from pycync.devices.devices import CyncPlug
-from pycync.devices.device_types import DeviceType
+from opencync.devices import device_storage
+from opencync.devices.devices import CyncPlug
+from opencync.devices.device_types import DeviceType
 from unittest.mock import patch
 
-from pycync import User, Cync, CyncDevice, CyncHome, CyncRoom, CyncGroup, CyncLight
+from opencync import User, Cync, CyncDevice, CyncHome, CyncRoom, CyncGroup, CyncLight
 
 MOCKED_USER = User(
     "test_token",
@@ -22,9 +22,9 @@ MOCKED_EMAIL = "test@testuser.com"
 
 @pytest.fixture(autouse=True)
 def auth_client():
-    """Mock a pycync.Auth client."""
+    """Mock a opencync.Auth client."""
     with patch(
-        "pycync.cync.Auth", autospec=True
+        "opencync.cync.Auth", autospec=True
     ) as sc_class_mock:
         client_mock = sc_class_mock.return_value
         client_mock.user = MOCKED_USER
@@ -35,7 +35,7 @@ def auth_client():
 def command_client():
     """Mock a CommandClient."""
     with patch(
-        "pycync.cync.CommandClient", autospec=True
+        "opencync.cync.CommandClient", autospec=True
     ) as command_client_mock:
         command_client_mock.return_value = command_client_mock
         yield command_client_mock

@@ -9,12 +9,12 @@ import struct
 from ..devices import device_storage
 from ..devices.device_types import DeviceType
 from .packet import ParsedMessage, ParsedInnerFrame, MessageType, PipeCommandCode, generate_checksum
-from pycync.devices.capabilities import DEVICE_CAPABILITIES, CyncCapability
+from opencync.devices.capabilities import DEVICE_CAPABILITIES, CyncCapability
 
 _LOGGER = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    from pycync.devices import CyncDevice
+    from opencync.devices import CyncDevice
 
 
 def parse_packet(packet: bytearray, user_id: int) -> ParsedMessage:

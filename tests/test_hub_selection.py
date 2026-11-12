@@ -5,13 +5,13 @@ import time
 
 import pytest
 
-from pycync import CyncLight
-from pycync.devices.device_types import DeviceType
-from pycync.devices.devices import CyncPlug
-from pycync.devices.groups import CyncHome
-from pycync.exceptions import NoHubConnectedError
-from pycync.tcp import command_client
-from pycync.tcp.command_client import CommandClient
+from opencync import CyncLight
+from opencync.devices.device_types import DeviceType
+from opencync.devices.devices import CyncPlug
+from opencync.devices.groups import CyncHome
+from opencync.exceptions import NoHubConnectedError
+from opencync.tcp import command_client
+from opencync.tcp.command_client import CommandClient
 
 
 def _home(plug_online: bool, plug_wifi: bool):

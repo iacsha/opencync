@@ -1,11 +1,11 @@
 import pytest
 from unittest.mock import AsyncMock
 
-from pycync import CyncHome, CyncDevice, CyncRoom
-from pycync.devices import device_storage
-from pycync.devices.device_types import DeviceType
-from pycync.tcp.command_client import CommandClient
-from pycync.user import User
+from opencync import CyncHome, CyncDevice, CyncRoom
+from opencync.devices import device_storage
+from opencync.devices.device_types import DeviceType
+from opencync.tcp.command_client import CommandClient
+from opencync.user import User
 
 # A user of its own: device_storage is module-global, and other test files expect TEST_USER_ID to start empty.
 HUBS_USER_ID = 765432

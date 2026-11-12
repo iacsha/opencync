@@ -1,11 +1,11 @@
 import pytest
 
-from pycync import CyncLight
-from pycync.devices.device_types import DeviceType
-from pycync.devices.devices import CyncPlug
-from pycync.devices.groups import CyncHome
-from pycync.tcp import packet_parser
-from pycync.tcp.packet import MessageType, PipeCommandCode
+from opencync import CyncLight
+from opencync.devices.device_types import DeviceType
+from opencync.devices.devices import CyncPlug
+from opencync.devices.groups import CyncHome
+from opencync.tcp import packet_parser
+from opencync.tcp.packet import MessageType, PipeCommandCode
 from tests import TEST_USER_ID
 
 TEST_HOME = CyncHome("test_home", 5432, [], [])
@@ -48,7 +48,7 @@ def test_pipe_packet(mocker):
         device_4567,
         device_5678
     ]
-    mocker.patch("pycync.devices.device_storage.get_associated_home_devices", return_value=mocked_devices)
+    mocker.patch("opencync.devices.device_storage.get_associated_home_devices", return_value=mocked_devices)
 
     pipe_response = bytearray.fromhex("730000009100000d8002e5007e01010000f9527d5e000500000005000400890100008901010000005000000039000000d796ff0007000001000000010000000000000000fe000000f8383000020000010000000101000000410000001e00000000000000e800000100000001010000005000000039000000000000001e0000010000000101000000500000003900000000000000d17e")
     parsed_message = packet_parser.parse_packet(pipe_response, TEST_USER_ID)
@@ -75,7 +75,7 @@ def test_pipe_packet_skips_unknown_mesh_id(mocker):
     device_3456 = CyncLight(True, True, 3456, 2, 5432, "Device 3", 137, DeviceType.LIGHT, "323456ABCDEF", "ID1","Code")
     device_4567 = CyncLight(True, True, 4567, 232, 5432, "Device 4", 137, DeviceType.LIGHT, "423456ABCDEF", "ID1","Code")
     device_5678 = CyncLight(True, True, 5678, 30, 5432, "Device 5", 137, DeviceType.LIGHT, "523456ABCDEF", "ID1","Code")
-    mocker.patch("pycync.devices.device_storage.get_associated_home_devices",
+    mocker.patch("opencync.devices.device_storage.get_associated_home_devices",
                  return_value=[device_1234, device_3456, device_4567, device_5678])
 
     pipe_response = bytearray.fromhex("730000009100000d8002e5007e01010000f9527d5e000500000005000400890100008901010000005000000039000000d796ff0007000001000000010000000000000000fe000000f8383000020000010000000101000000410000001e00000000000000e800000100000001010000005000000039000000000000001e0000010000000101000000500000003900000000000000d17e")
@@ -126,7 +126,7 @@ def test_thermostat_sync_packet(mocker):
     mocked_devices = [
         device_3456
     ]
-    mocker.patch("pycync.devices.device_storage.get_associated_home_devices", return_value=mocked_devices)
+    mocker.patch("opencync.devices.device_storage.get_associated_home_devices", return_value=mocked_devices)
 
     pipe_response = bytearray.fromhex("430000026700000d8001010657925d73656e736f7273446174613a5b7b2254797065223a22696e7465726e616c222c2254656d7065726174757265223a2237352e3946222c2248756d6964697479223a35302c22416374697665223a747275657d2c7b2254797065223a22736176616e742073656e736f72222c2250696e436f6465223a353332342c2254656d7065726174757265223a2237352e3746222c2248756d6964697479223a34382c22416374697665223a66616c73652c2242617474223a22322e3837227d2c7b2254797065223a22736176616e742073656e736f72222c2250696e436f6465223a353134302c2254656d7065726174757265223a2237352e3246222c2248756d6964697479223a35302c22416374697665223a66616c73652c2242617474223a22322e3930227d2c7b2254797065223a224e6f6e65222c2254656d7065726174757265223a6e756c6c2c2248756d6964697479223a6e756c6c2c22416374697665223a66616c73652c2242617474223a6e756c6c7d2c7b2254797065223a224e6f6e65222c2254656d7065726174757265223a6e756c6c2c2248756d6964697479223a6e756c6c2c22416374697665223a66616c73652c2242617474223a6e756c6c7d2c7b2254797065223a224e6f6e65222c2254656d7065726174757265223a6e756c6c2c2248756d6964697479223a6e756c6c2c22416374697665223a66616c73652c2242617474223a6e756c6c7d2c7b2254797065223a224e6f6e65222c2254656d7065726174757265223a6e756c6c2c2248756d6964697479223a6e756c6c2c22416374697665223a66616c73652c2242617474223a6e756c6c7d5d")
 
@@ -139,7 +139,7 @@ def test_light_sync_packet(mocker):
     mocked_devices = [
         device_2345
     ]
-    mocker.patch("pycync.devices.device_storage.get_associated_home_devices", return_value=mocked_devices)
+    mocker.patch("opencync.devices.device_storage.get_associated_home_devices", return_value=mocked_devices)
 
     pipe_response = bytearray.fromhex("430000001a0000092901010606001007014cfef8383001141e000000000000")
     parsed_message = packet_parser.parse_packet(pipe_response, TEST_USER_ID)
@@ -163,7 +163,7 @@ def test_multi_entry_light_sync_packet(mocker):
     bulb_2 = CyncLight(True, False, None, 2, 5432, "Bulb 2", 137, DeviceType.LIGHT, None, None, None)
     bulb_6.update_state(False, 100)
     bulb_2.update_state(False, 100)
-    mocker.patch("pycync.devices.device_storage.get_associated_home_devices", return_value=[hub, bulb_6, bulb_2])
+    mocker.patch("opencync.devices.device_storage.get_associated_home_devices", return_value=[hub, bulb_6, bulb_2])
 
     sync_response = bytearray.fromhex("430000002d00000929010106060010060105ff00000001ff0f000000000000070010020105ff00000001ff0f000000000000")
     parsed_message = packet_parser.parse_packet(sync_response, TEST_USER_ID)
@@ -179,7 +179,7 @@ def test_sync_packet_skips_unknown_mesh_id(mocker):
     hub = CyncLight(True, True, 2345, 7, 5432, "Hub", 137, DeviceType.LIGHT, "223456ABCDEF", "ID1", "Code")
     bulb_6 = CyncLight(True, False, None, 6, 5432, "Bulb 6", 137, DeviceType.LIGHT, None, None, None)
     bulb_2 = CyncLight(True, False, None, 2, 5432, "Bulb 2", 137, DeviceType.LIGHT, None, None, None)
-    mocker.patch("pycync.devices.device_storage.get_associated_home_devices", return_value=[hub, bulb_6, bulb_2])
+    mocker.patch("opencync.devices.device_storage.get_associated_home_devices", return_value=[hub, bulb_6, bulb_2])
 
     sync_response = bytearray.fromhex(
         "4300000040" "00000929" "010106"
@@ -202,7 +202,7 @@ def test_pipe_sync_device_status_on(mocker):
     # mesh ID 6, on, brightness 5.
     hub, bulb_6 = _pipe_sync_devices()
     bulb_6.update_state(False, 100)
-    mocker.patch("pycync.devices.device_storage.get_associated_home_devices", return_value=[hub, bulb_6])
+    mocker.patch("opencync.devices.device_storage.get_associated_home_devices", return_value=[hub, bulb_6])
 
     packet = bytearray.fromhex("830000002500000929005f007e09010000fadb130060221106000600db1102010105ff0000000000817e")
     parsed_message = packet_parser.parse_packet(packet, TEST_USER_ID)
@@ -217,7 +217,7 @@ def test_pipe_sync_device_status_off(mocker):
     # Same bulb ten seconds later, after a turn-off command: off, brightness kept at 5.
     hub, bulb_6 = _pipe_sync_devices()
     bulb_6.update_state(True, 5)
-    mocker.patch("pycync.devices.device_storage.get_associated_home_devices", return_value=[hub, bulb_6])
+    mocker.patch("opencync.devices.device_storage.get_associated_home_devices", return_value=[hub, bulb_6])
 
     packet = bytearray.fromhex("83000000250000092900680 07e11010000fadb130068221106000600db1102010005ff0000000000887e".replace(" ", ""))
     parsed_message = packet_parser.parse_packet(packet, TEST_USER_ID)
@@ -230,7 +230,7 @@ def test_pipe_sync_other_payload_ignored(mocker):
     # state, so nothing is updated.
     hub, bulb_6 = _pipe_sync_devices()
     bulb_6.update_state(True, 50)
-    mocker.patch("pycync.devices.device_storage.get_associated_home_devices", return_value=[hub, bulb_6])
+    mocker.patch("opencync.devices.device_storage.get_associated_home_devices", return_value=[hub, bulb_6])
 
     packet = bytearray.fromhex("830000002600000929005e007e29000000fadb14001d22330f00ffffea11020fa10108010000000000257e")
     parsed_message = packet_parser.parse_packet(packet, TEST_USER_ID)
@@ -241,7 +241,7 @@ def test_pipe_sync_other_payload_ignored(mocker):
 
 def test_pipe_sync_unknown_mesh_id_ignored(mocker):
     hub, _ = _pipe_sync_devices()
-    mocker.patch("pycync.devices.device_storage.get_associated_home_devices", return_value=[hub])
+    mocker.patch("opencync.devices.device_storage.get_associated_home_devices", return_value=[hub])
 
     packet = bytearray.fromhex("830000002500000929005f007e09010000fadb130060221106000600db1102010105ff0000000000817e")
     parsed_message = packet_parser.parse_packet(packet, TEST_USER_ID)
@@ -254,7 +254,7 @@ def test_bad_checksum(mocker):
     mocked_devices = [
         device_3456
     ]
-    mocker.patch("pycync.devices.device_storage.get_associated_home_devices", return_value=mocked_devices)
+    mocker.patch("opencync.devices.device_storage.get_associated_home_devices", return_value=mocked_devices)
 
     pipe_response = bytearray.fromhex("730000009100000d8002e5007e01010000f9527d5e000500000005000400890100008901010000005000000039000000d796ff0007000001000000010000000000000000fe000000f8383000020000010000000101000000410000001e00000000000000e800000100000001010000005000000039000000000000001e0000010000000101000000500000003900000000000000127e")
 
@@ -266,7 +266,7 @@ def test_outdoor_plug_sync_packet(mocker):
     left_outlet = CyncPlug(True, True, 1234, 1006, 5432, "Left Outlet", 67, DeviceType.PLUG, "654321FEDCBA", "ID1", "Code")
     right_outlet = CyncPlug(True, True, 1234, 2006, 5432, "Right Outlet", 67, DeviceType.PLUG, "654321ABCDEF", "ID1", "Code")
 
-    mocker.patch("pycync.devices.device_storage.get_associated_home_devices", return_value=[left_outlet, right_outlet])
+    mocker.patch("opencync.devices.device_storage.get_associated_home_devices", return_value=[left_outlet, right_outlet])
 
     # Packet: device_id=1234, marker 010106, one entry: mesh_id=6, is_on=1, outlet_indicator=2 (right outlet on)
     sync_response = bytearray.fromhex("4300000011000004d201010600000706010200000000")

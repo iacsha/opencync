@@ -710,7 +710,7 @@ wheels = [
 ]
 
 [[package]]
-name = "pycync"
+name = "opencync"
 version = "0.3.0"
 source = { editable = "." }
 dependencies = [

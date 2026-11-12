@@ -4,8 +4,8 @@ from unittest.mock import MagicMock
 import pytest
 from aiohttp import ClientResponseError
 
-from pycync import Auth, User
-from pycync.exceptions import (AuthFailedError, BadRequestError, CyncError, InvalidPasswordError,
+from opencync import Auth, User
+from opencync.exceptions import (AuthFailedError, BadRequestError, CyncError, InvalidPasswordError,
                                InvalidTwoFactorCodeError, TwoFactorRequiredError, UnknownAccountError)
 
 TOKENS = {

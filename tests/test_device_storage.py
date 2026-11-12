@@ -1,9 +1,9 @@
 import pytest
 
-from pycync import CyncHome, CyncDevice, CyncGroup, CyncRoom
-from pycync.devices import device_storage
-from pycync.devices.device_types import DeviceType
-from pycync.exceptions import CyncError
+from opencync import CyncHome, CyncDevice, CyncGroup, CyncRoom
+from opencync.devices import device_storage
+from opencync.devices.device_types import DeviceType
+from opencync.exceptions import CyncError
 from tests import TEST_USER_ID
 
 
