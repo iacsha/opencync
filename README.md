@@ -10,8 +10,8 @@ The goal of this project is to make a generalized Cync library that will eventua
 ## Disclaimers
 This library is still an early work in progress. As such, various devices and features may not yet be supported. However, work is ongoing to add features to get the library closer to feature parity with the app.
 
-The code has only been physically tested with Cync full color light bulbs and the dynamic effects LED strip, as those are the only light devices I own.  
-If you encounter issues with a specific device, I can do my best to fix them, but there may be a delay if I need to purchase the device to test with.  
+pycync was originally tested with Cync full color light bulbs and the dynamic effects LED strip. OpenCync is also tested on Cync indoor smart plugs acting as Wi-Fi hubs for Bluetooth-only bulbs.  
+If you hit a problem with a specific device, please open an issue with debug logs for `opencync`. Devices nobody on the project owns may take longer to fix.  
 
 Currently, only Wi-Fi connected devices are supported. This means that you must have at least one Wi-Fi connected device in your home to utilize the library.  
 Note that if you have a Wi-Fi connected device that acts as a bridge for other Bluetooth-only devices that communicate via Bluetooth mesh, all of the devices should work.  
