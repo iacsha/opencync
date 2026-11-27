@@ -13,6 +13,12 @@ from opencync.devices.capabilities import DEVICE_CAPABILITIES, CyncCapability
 
 _LOGGER = logging.getLogger(__name__)
 
+
+def _log_switch_bytes(source: str, device, raw: bytearray) -> None:
+    """Debug aid for #32: the state layout of real switches is unconfirmed, so log what they send."""
+    _LOGGER.debug("Raw switch status (%s): device_type_id=%s mesh_id=%s bytes=%s",
+                  source, device.device_type_id, device.isolated_mesh_id, bytes(raw).hex())
+
 if TYPE_CHECKING:
     from opencync.devices import CyncDevice
 
@@ -83,6 +89,7 @@ def _parse_sync_packet(packet: bytearray, is_response, version, user_id) -> Pars
                     updated_device_data[device.unique_id] = device
             elif DeviceType.is_switch(resolved_devices[0].device_type_id):
                 # Same state bytes as a light: on/off, then brightness.
+                _log_switch_bytes("SYNC", resolved_devices[0], entry)
                 for device in resolved_devices:
                     device.update_state(bool(entry[1]), entry[2])
                     updated_device_data[device.unique_id] = device
@@ -192,6 +199,7 @@ def _parse_device_status_pages_command(data_bytes: bytearray, device_list) -> di
                 device.update_state(bool(is_on), brightness, color_mode, rgb, bool(is_online))
                 updated_device_data[device.unique_id] = device
         elif DeviceType.is_switch(resolved_devices[0].device_type_id):
+            _log_switch_bytes("status page", resolved_devices[0], device_data)
             is_online = device_data[3]
             is_on = device_data[8]
             brightness = device_data[12]
@@ -236,6 +244,7 @@ def _parse_device_status_command(data_bytes: bytearray, device_list) -> dict[str
                                 (data_bytes[14], data_bytes[15], data_bytes[16]))
             updated_device_data[device.unique_id] = device
     elif DeviceType.is_switch(resolved_devices[0].device_type_id):
+        _log_switch_bytes("PIPE_SYNC", resolved_devices[0], data_bytes)
         for device in resolved_devices:
             device.update_state(bool(data_bytes[11]), data_bytes[12])
             updated_device_data[device.unique_id] = device

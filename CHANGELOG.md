@@ -4,6 +4,7 @@
 
 ### Added
 - Wall switches and dimmers: the 25 `SWITCH` device types are now `CyncSwitch` objects instead of generic `CyncDevice`s. A switch has `is_on`, `turn_on()` and `turn_off()`, and on the dimming models (the `DIMMING` capability) `brightness` and `set_brightness()`. State is parsed from SYNC packets, status pages and PIPE_SYNC device status packets. `CyncSwitch` is exported from `opencync`, and `DeviceType.is_switch()` is new (pycync #32, @iacsha).
+- Switch state packets are logged at debug level (`opencync` logger, "Raw switch status") with the device type, mesh ID and raw hex bytes, so the layout can be checked against real hardware.
 - Not yet covered: motion, fan speed, wire-free and keypad models stay generic `CyncDevice`s. The switch state layout is assumed to match a bulb's and has not been checked against a capture from a real switch.
 
 ### Changed

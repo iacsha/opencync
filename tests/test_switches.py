@@ -143,6 +143,29 @@ def test_pipe_sync_device_status_updates_switch():
     assert switch.is_on is True and switch.brightness == 5
 
 
+def test_raw_switch_bytes_are_logged_at_debug(mocker, caplog):
+    switch = _switch(mesh_id=7)
+    mocker.patch("opencync.devices.device_storage.get_associated_home_devices", return_value=[switch])
+    sync = "430000001a0000092901010606001007014cfef8383001141e000000000000"
+    page = bytearray(24)
+    page[0] = 7
+    page[8] = 1
+    pipe = bytearray.fromhex("00221106000600db1102010105ff0000000000")
+    pipe[3:5] = (7).to_bytes(2, "little")
+
+    with caplog.at_level("DEBUG", logger="opencync"):
+        packet_parser.parse_packet(bytearray.fromhex(sync), PARSER_USER_ID)
+        packet_parser._parse_device_status_pages_command(bytearray([0, 0, 0, 0, 1, 0]) + page, [switch])
+        packet_parser._parse_device_status_command(pipe, [switch])
+
+    lines = [r.getMessage() for r in caplog.records if "Raw switch status" in r.getMessage()]
+    assert len(lines) == 3
+    assert all(f"device_type_id={DIMMER_TYPE} mesh_id=7 bytes=" in line for line in lines)
+    assert "(SYNC)" in lines[0] and "07014cfef8383001141e00" in lines[0]
+    assert "(status page)" in lines[1] and bytes(page).hex() in lines[1]
+    assert "(PIPE_SYNC)" in lines[2] and pipe.hex() in lines[2]
+
+
 def test_light_parsing_still_works(mocker):
     light = CyncLight(True, True, 2345, 7, HOME_ID, "Bulb", 137, DeviceType.LIGHT, "AB", "ID1", "Code")
     mocker.patch("opencync.devices.device_storage.get_associated_home_devices", return_value=[light])
