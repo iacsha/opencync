@@ -45,6 +45,11 @@ class DeviceType(Enum):
         resolved_type = DEVICE_TYPES.get(device_type_code, DeviceType.UNKNOWN)
         return resolved_type == cls.PLUG
 
+    @classmethod
+    def is_switch(cls, device_type_code: int) -> bool:
+        resolved_type = DEVICE_TYPES.get(device_type_code, DeviceType.UNKNOWN)
+        return resolved_type == cls.SWITCH
+
 
 DEVICE_TYPES = {
     # FullColorA19Gen2Standalone

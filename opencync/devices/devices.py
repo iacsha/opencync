@@ -67,6 +67,22 @@ def create_device(device_info: dict[str, Any], mesh_device_info: dict[str, Any],
                 datapoints=device_datapoint_data,
                 command_client=command_client
             )
+        case DeviceType.SWITCH:
+            return CyncSwitch(
+                is_online,
+                wifi_connected,
+                device_id,
+                mesh_device_id,
+                home_id,
+                name,
+                device_type_id,
+                device_type,
+                mac,
+                product_id,
+                authorize_code,
+                datapoints=device_datapoint_data,
+                command_client=command_client
+            )
         case _:
             return CyncDevice(
                 is_online,
@@ -178,6 +194,22 @@ class CyncDevice(CyncControllable):
                     product_id,
                     authorize_code,
                     is_on=data.get("is_on", False),
+                )
+            case DeviceType.SWITCH:
+                return CyncSwitch(
+                    is_online,
+                    wifi_connected,
+                    device_id,
+                    mesh_device_id,
+                    home_id,
+                    name,
+                    device_type_id,
+                    device_type,
+                    mac_address,
+                    product_id,
+                    authorize_code,
+                    is_on=data.get("is_on", False),
+                    brightness=data.get("brightness", 0),
                 )
             case _:
                 return CyncDevice(
@@ -414,3 +446,85 @@ class CyncPlug(CyncDevice):
             raise UnsupportedCapabilityError()
 
         await self._command_client.set_power_state(self, False)
+
+
+class CyncSwitch(CyncDevice):
+    """
+    Class for representing Cync wall switches and dimmers.
+
+    Every switch can be turned on and off. Brightness is available on the models with the DIMMING
+    capability; on the others, `brightness` and `set_brightness` raise UnsupportedCapabilityError,
+    the same as on a CyncLight.
+    """
+
+    def __init__(self,
+                 is_online: bool,
+                 wifi_connected: bool,
+                 device_id: int,
+                 mesh_device_id: int,
+                 home_id: int,
+                 name: str,
+                 device_type_id: int,
+                 device_type: DeviceType,
+                 mac_address: str,
+                 product_id: str,
+                 authorize_code: str,
+                 is_on: bool = False,
+                 brightness: int = 0,
+                 datapoints: dict[str, Any] = None,
+                 command_client: CommandClient = None, ):
+        super().__init__(is_online,
+                         wifi_connected,
+                         device_id,
+                         mesh_device_id,
+                         home_id,
+                         name,
+                         device_type_id,
+                         device_type,
+                         mac_address,
+                         product_id,
+                         authorize_code,
+                         datapoints,
+                         command_client)
+
+        self._is_on = is_on
+        self._brightness = brightness
+
+    @property
+    def is_on(self) -> bool:
+        if not self.supports_capability(CyncCapability.ON_OFF):
+            raise UnsupportedCapabilityError()
+
+        return self._is_on
+
+    @property
+    def brightness(self) -> int:
+        if not self.supports_capability(CyncCapability.DIMMING):
+            raise UnsupportedCapabilityError()
+
+        return self._brightness
+
+    def update_state(self, is_on: bool, brightness: int = None, is_online: bool = None):
+        self._is_on = is_on
+        if brightness is not None:
+            self._brightness = brightness
+        if is_online is not None:
+            self.is_online = is_online
+
+    async def turn_on(self):
+        if not self.supports_capability(CyncCapability.ON_OFF):
+            raise UnsupportedCapabilityError()
+
+        await self._command_client.set_power_state(self, True)
+
+    async def turn_off(self):
+        if not self.supports_capability(CyncCapability.ON_OFF):
+            raise UnsupportedCapabilityError()
+
+        await self._command_client.set_power_state(self, False)
+
+    async def set_brightness(self, brightness):
+        if not self.supports_capability(CyncCapability.DIMMING):
+            raise UnsupportedCapabilityError()
+
+        await self._command_client.set_brightness(self, brightness)

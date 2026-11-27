@@ -81,6 +81,11 @@ def _parse_sync_packet(packet: bytearray, is_response, version, user_id) -> Pars
                 for device in resolved_devices:
                     device.update_state(bool(entry[1]), entry[2], entry[3], (entry[4], entry[5], entry[6]))
                     updated_device_data[device.unique_id] = device
+            elif DeviceType.is_switch(resolved_devices[0].device_type_id):
+                # Same state bytes as a light: on/off, then brightness.
+                for device in resolved_devices:
+                    device.update_state(bool(entry[1]), entry[2])
+                    updated_device_data[device.unique_id] = device
             elif DeviceType.is_plug(resolved_devices[0].device_type_id):
                 for device in resolved_devices:
                     if device.mesh_group_id > 0:
@@ -186,6 +191,13 @@ def _parse_device_status_pages_command(data_bytes: bytearray, device_list) -> di
             for device in resolved_devices:
                 device.update_state(bool(is_on), brightness, color_mode, rgb, bool(is_online))
                 updated_device_data[device.unique_id] = device
+        elif DeviceType.is_switch(resolved_devices[0].device_type_id):
+            is_online = device_data[3]
+            is_on = device_data[8]
+            brightness = device_data[12]
+            for device in resolved_devices:
+                device.update_state(bool(is_on), brightness, bool(is_online))
+                updated_device_data[device.unique_id] = device
         elif DeviceType.is_plug(resolved_devices[0].device_type_id):
             is_online = device_data[3]
             for device in resolved_devices:
@@ -203,7 +215,7 @@ def _parse_device_status_pages_command(data_bytes: bytearray, device_list) -> di
 
 def _parse_device_status_command(data_bytes: bytearray, device_list) -> dict[str, CyncDevice]:
     """
-    One light's state, as pushed in a PIPE_SYNC packet. Observed layout (19 bytes):
+    One light's or switch's state, as pushed in a PIPE_SYNC packet. Observed layout (19 bytes):
       [0] counter, [1:3] 22 11, [3:5] mesh ID (little-endian), [5:7] mesh ID again, [7:10] db 11 02,
       [10] unknown, [11] on/off, [12] brightness, [13] color mode / temperature, [14:17] RGB, [17:19] 00 00
     Bytes 11-16 match the state bytes of a SYNC entry. The same command code also carries other
@@ -215,13 +227,18 @@ def _parse_device_status_command(data_bytes: bytearray, device_list) -> dict[str
 
     mesh_id = struct.unpack("<H", data_bytes[3:5])[0]
     resolved_devices: list[CyncDevice] = [device for device in device_list if device.isolated_mesh_id == mesh_id]
-    if len(resolved_devices) == 0 or not DeviceType.is_light(resolved_devices[0].device_type_id):
+    if len(resolved_devices) == 0:
         return updated_device_data
 
-    for device in resolved_devices:
-        device.update_state(bool(data_bytes[11]), data_bytes[12], data_bytes[13],
-                            (data_bytes[14], data_bytes[15], data_bytes[16]))
-        updated_device_data[device.unique_id] = device
+    if DeviceType.is_light(resolved_devices[0].device_type_id):
+        for device in resolved_devices:
+            device.update_state(bool(data_bytes[11]), data_bytes[12], data_bytes[13],
+                                (data_bytes[14], data_bytes[15], data_bytes[16]))
+            updated_device_data[device.unique_id] = device
+    elif DeviceType.is_switch(resolved_devices[0].device_type_id):
+        for device in resolved_devices:
+            device.update_state(bool(data_bytes[11]), data_bytes[12])
+            updated_device_data[device.unique_id] = device
 
     return updated_device_data
 

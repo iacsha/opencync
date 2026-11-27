@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0 (unreleased)
+
+### Added
+- Wall switches and dimmers: the 25 `SWITCH` device types are now `CyncSwitch` objects instead of generic `CyncDevice`s. A switch has `is_on`, `turn_on()` and `turn_off()`, and on the dimming models (the `DIMMING` capability) `brightness` and `set_brightness()`. State is parsed from SYNC packets, status pages and PIPE_SYNC device status packets. `CyncSwitch` is exported from `opencync`, and `DeviceType.is_switch()` is new (pycync #32, @iacsha).
+- Not yet covered: motion, fan speed, wire-free and keypad models stay generic `CyncDevice`s. The switch state layout is assumed to match a bulb's and has not been checked against a capture from a real switch.
+
+### Changed
+- `CyncSwitch` is a subclass of `CyncDevice`, not of `CyncLight`, so code that checks `isinstance(device, CyncLight)` still sees only lights. Code that handled these devices as plain `CyncDevice` keeps working. No-neutral dimmers (type 55) and the other switch types still act as Wi-Fi hubs, as before.
+
 ## 0.7.0 (2026-11-23)
 
 First OpenCync release: pycync 0.6.1 plus the fixes that were open as pull requests against pycync. The package and import name are now `opencync`.
