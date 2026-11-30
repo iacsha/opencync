@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- The client now notices a dead or stale server connection and reconnects. Before, it only reconnected when the socket closed cleanly; a half-open connection, or one where the server stopped relaying hub status, left commands silently going nowhere until a restart. Two watchdogs run on the ping loop: no data at all for 70 s, or a device status query unanswered for 150 s, drops the connection so the normal reconnect runs. TCP keepalive and `TCP_USER_TIMEOUT` are set on the socket as a backstop.
+- `shut_down()` no longer hangs when the connection is not logged in, and it cancels a pending reconnect so the client does not come back after shutdown.
+- A crash inside the heartbeat task now drops the connection instead of silently disabling the watchdog.
+
 ## 0.7.0 (2026-11-23)
 
 First OpenCync release: pycync 0.6.1 plus the fixes that were open as pull requests against pycync. The package and import name are now `opencync`.
