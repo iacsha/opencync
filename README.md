@@ -86,6 +86,8 @@ This means that if you are using the library, and then you open the Cync app on 
 The server is the one that closes the connection, so unfortunately there is no getting around this. The library will attempt to reestablish the connection after 10 seconds.  
 However, also note that once the library reestablishes the connection, your Cync app's connection will be closed. Love it.
 
+The same goes for Home Assistant. If Home Assistant's Cync integration is signed in to the same account, a script using this library and Home Assistant keep closing each other's connection, and updates only get through in the short windows between. Disable the integration in Home Assistant while you test, or use a second Cync account.
+
 # Thanks
 A special thanks to [nikshriv](https://github.com/nikshriv)'s cync_lights project (https://github.com/nikshriv/cync_lights), and  
 [unixpickle](https://github.com/unixpickle)'s cbyge project (https://github.com/unixpickle/cbyge).  
