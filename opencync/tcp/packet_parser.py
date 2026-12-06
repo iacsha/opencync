@@ -88,7 +88,7 @@ def _parse_sync_packet(packet: bytearray, is_response, version, user_id) -> Pars
                     device.update_state(bool(entry[1]), entry[2], entry[3], (entry[4], entry[5], entry[6]))
                     updated_device_data[device.unique_id] = device
             elif DeviceType.is_switch(resolved_devices[0].device_type_id):
-                # Same state bytes as a light: on/off, then brightness.
+                # Same state bytes as a light: on/off, then brightness (confirmed on type 48 dimmers, #32).
                 _log_switch_bytes("SYNC", resolved_devices[0], entry)
                 for device in resolved_devices:
                     device.update_state(bool(entry[1]), entry[2])

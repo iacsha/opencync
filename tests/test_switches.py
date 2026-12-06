@@ -193,3 +193,47 @@ async def test_no_neutral_dimmer_is_still_a_hub():
     hubs = [call.args[0] for call in client._tcp_manager.set_power_state.await_args_list]
     assert hubs == [dimmer]
     assert [c.args[0] for c in client._tcp_manager.set_brightness.await_args_list] == [dimmer]
+
+
+FOUR_WIRE_DIMMER_TYPE = 48  # FourWireSwitchDimmerGen1, as captured by a tester on #32
+
+
+def _sync_packet(entry_hex: str) -> bytearray:
+    """A SYNC packet from device 2345 carrying one 16-byte state entry."""
+    return bytearray.fromhex("430000001a" "00000929" "010106" "060010" + entry_hex)
+
+
+@pytest.mark.parametrize("entry_hex, is_on, brightness", [
+    ("02000000000000012801000000000000", False, 0),     # paddle off
+    ("02016400000000010002000000000000", True, 100),    # paddle on
+    ("02015a00000000013001000000000000", True, 90),     # dimming down
+    ("02010500000000013001000000000000", True, 5),
+    ("02011e00000000012801000000000000", True, 30),     # dimming up
+])
+def test_captured_dimmer_sync_entries(mocker, entry_hex, is_on, brightness):
+    # Real SYNC entries from two type 48 dimmers (mesh IDs 1 and 2) driven from the wall paddle.
+    switch = CyncSwitch(True, True, 2345, 2, HOME_ID, "Mantle Lights", FOUR_WIRE_DIMMER_TYPE, DeviceType.SWITCH,
+                        "AB", "ID1", "Code")
+    mocker.patch("opencync.devices.device_storage.get_associated_home_devices", return_value=[switch])
+
+    parsed = packet_parser.parse_packet(_sync_packet(entry_hex), PARSER_USER_ID)
+
+    assert parsed.data == {f"{HOME_ID}-2": switch}
+    assert switch.is_on is is_on and switch.brightness == brightness
+
+
+def test_both_copies_of_a_relayed_dimmer_change_give_the_same_state(mocker):
+    # Each on/off arrived twice, once per Wi-Fi switch, differing only in bytes 8 and 9.
+    switch = CyncSwitch(True, True, 2345, 1, HOME_ID, "Play Room Lights", FOUR_WIRE_DIMMER_TYPE, DeviceType.SWITCH,
+                        "AB", "ID1", "Code")
+    mocker.patch("opencync.devices.device_storage.get_associated_home_devices", return_value=[switch])
+
+    for first, second, is_on, brightness in [
+        ("01016400000000013002000000000000", "01016400000000010001000000000000", True, 100),
+        ("01000000000000013002000000000000", "01000000000000010001000000000000", False, 0),
+    ]:
+        packet_parser.parse_packet(_sync_packet(first), PARSER_USER_ID)
+        after_first = (switch.is_on, switch.brightness)
+        packet_parser.parse_packet(_sync_packet(second), PARSER_USER_ID)
+
+        assert after_first == (switch.is_on, switch.brightness) == (is_on, brightness)
