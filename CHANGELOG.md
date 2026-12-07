@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.2 (2026-12-07)
 
 ### Fixed
 - The client now notices a dead or stale server connection and reconnects. Before, it only reconnected when the socket closed cleanly; a half-open connection, or one where the server stopped relaying hub status, left commands silently going nowhere until a restart. Two watchdogs run on the ping loop: no data at all for 70 s, or a device status query unanswered for 150 s, drops the connection so the normal reconnect runs. TCP keepalive and `TCP_USER_TIMEOUT` are set on the socket as a backstop.
