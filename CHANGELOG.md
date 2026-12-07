@@ -5,10 +5,17 @@
 ### Added
 - Wall switches and dimmers: the 25 `SWITCH` device types are now `CyncSwitch` objects instead of generic `CyncDevice`s. A switch has `is_on`, `turn_on()` and `turn_off()`, and on the dimming models (the `DIMMING` capability) `brightness` and `set_brightness()`. State is parsed from SYNC packets, status pages and PIPE_SYNC device status packets. `CyncSwitch` is exported from `opencync`, and `DeviceType.is_switch()` is new (pycync #32, @iacsha).
 - Switch state packets are logged at debug level (`opencync` logger, "Raw switch status") with the device type, mesh ID and raw hex bytes, so the layout can be checked against real hardware.
-- Not yet covered: motion, fan speed, wire-free and keypad models stay generic `CyncDevice`s. The switch state layout is assumed to match a bulb's and has not been checked against a capture from a real switch.
+- Not yet covered: motion, fan speed, wire-free and keypad models stay generic `CyncDevice`s. The bulb-style state layout (byte 1 on/off, byte 2 brightness) is confirmed for the type 48 four-wire dimmer from captures by @racketier (pycync #32); other switch types are assumed to match.
 
 ### Changed
 - `CyncSwitch` is a subclass of `CyncDevice`, not of `CyncLight`, so code that checks `isinstance(device, CyncLight)` still sees only lights. Code that handled these devices as plain `CyncDevice` keeps working. No-neutral dimmers (type 55) and the other switch types still act as Wi-Fi hubs, as before.
+
+## 0.7.2 (2026-12-07)
+
+### Fixed
+- The client now notices a dead or stale server connection and reconnects. Before, it only reconnected when the socket closed cleanly; a half-open connection, or one where the server stopped relaying hub status, left commands silently going nowhere until a restart. Two watchdogs run on the ping loop: no data at all for 70 s, or a device status query unanswered for 150 s, drops the connection so the normal reconnect runs. TCP keepalive and `TCP_USER_TIMEOUT` are set on the socket as a backstop.
+- `shut_down()` no longer hangs when the connection is not logged in, and it cancels a pending reconnect so the client does not come back after shutdown.
+- A crash inside the heartbeat task now drops the connection instead of silently disabling the watchdog.
 
 ## 0.7.0 (2026-11-23)
 
