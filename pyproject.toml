@@ -1,6 +1,6 @@
 [project]
 name = "opencync"
-version = "0.7.2"
+version = "0.8.0.dev1"
 description = "A Python library to communicate with Cync devices. Community-maintained continuation of pycync."
 authors = [
     { name = "@Kinachi249" },
