@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.0 (unreleased)
+## 0.8.0 (2026-12-14)
 
 ### Added
 - Wall switches and dimmers: the 25 `SWITCH` device types are now `CyncSwitch` objects instead of generic `CyncDevice`s. A switch has `is_on`, `turn_on()` and `turn_off()`, and on the dimming models (the `DIMMING` capability) `brightness` and `set_brightness()`. State is parsed from SYNC packets, status pages and PIPE_SYNC device status packets. `CyncSwitch` is exported from `opencync`, and `DeviceType.is_switch()` is new (pycync #32, @iacsha).
