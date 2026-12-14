@@ -10,7 +10,7 @@ The goal of this project is to make a generalized Cync library that will eventua
 ## Disclaimers
 This library is still an early work in progress. As such, various devices and features may not yet be supported. However, work is ongoing to add features to get the library closer to feature parity with the app.
 
-pycync was originally tested with Cync full color light bulbs and the dynamic effects LED strip. OpenCync is also tested on Cync indoor smart plugs acting as Wi-Fi hubs for Bluetooth-only bulbs.  
+pycync was originally tested with Cync full color light bulbs and the dynamic effects LED strip. OpenCync is also tested on Cync indoor smart plugs acting as Wi-Fi hubs for Bluetooth-only bulbs. Since 0.8.0, wall switches and dimmers are `CyncSwitch` objects; the state layout is confirmed on the four-wire dimmer (type 48) and assumed for the other switch types.  
 If you hit a problem with a specific device, please open an issue with debug logs for `opencync`. Devices nobody on the project owns may take longer to fix.  
 
 Currently, only Wi-Fi connected devices are supported. This means that you must have at least one Wi-Fi connected device in your home to utilize the library.  
